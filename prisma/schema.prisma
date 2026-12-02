@@ -1,0 +1,408 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MD
+  PM
+  RE
+  QS
+  FD
+  CT
+  CONTRACTOR
+  ADMIN
+}
+
+enum ContractorStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  BLACKLISTED
+}
+
+enum ProjectStatus {
+  ON_SCHEDULE
+  NEEDS_ATTENTION
+  DELAYED
+  COMPLETED
+}
+
+enum AssignmentStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ConstructionStage {
+  SITE_CLEARING
+  SETTING_OUT
+  EXCAVATION
+  FOUNDATION
+  GROUND_BEAM
+  BLOCK_WORK
+  LINTEL
+  ROOFING
+  ELECTRICAL
+  PLUMBING
+  FINISHES
+  EXTERNAL_WORKS
+  HANDOVER
+  COMPLETED
+}
+
+enum ValuationStage {
+  REQUEST_VALUATION
+  RESIDENT_ENGINEER_VERIFY
+  PROJECT_MANAGER_APPROVE
+  QUANTITY_SURVEYOR_CERTIFY
+  FINANCE_REVIEW
+  EXECUTIVE_APPROVE
+  PAYMENT_RELEASED
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+  QUERY_RAISED
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskCategory {
+  TIMELINE
+  QUALITY
+  BUDGET
+  COMPLIANCE
+  ACTIVITY
+}
+
+enum DocumentType {
+  AWARD_LETTER
+  ARCHITECTURAL_DRAWING
+  STRUCTURAL_DRAWING
+  TAX_CLEARANCE
+  PERFORMANCE_BOND
+  INSURANCE_POLICY
+  OTHER
+}
+
+model User {
+  id            String     @id @default(uuid())
+  username      String     @unique
+  name          String
+  email         String     @unique
+  role          UserRole
+  passwordHash  String
+  mfaEnabled    Boolean    @default(false)
+  mfaSecret     String?
+  lastLogin     DateTime?
+  accountLocked Boolean    @default(false)
+  contractorId  String?
+  contractor    Contractor? @relation(fields: [contractorId], references: [id], onDelete: SetNull)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  scorecardsReviewed ContractorScorecard[]
+  auditLogs          AuditLog[]
+
+  @@index([role])
+  @@index([contractorId])
+  @@map("users")
+}
+
+model Contractor {
+  id                    String           @id @default(uuid())
+  companyName           String
+  email                 String           @unique
+  phone                 String
+  address               String
+  registrationNo        String           @unique
+  taxId                 String           @unique
+  status                ContractorStatus @default(PENDING)
+  onboardedDate         DateTime         @default(now())
+  contractAmount        Decimal          @default(0) @db.Decimal(18, 2)
+  durationMonths        Int              @default(12)
+  bankName              String
+  accountNumber         String
+  insuranceExpiry       DateTime?
+  performanceBondExpiry DateTime?
+  assignedProjectsCount Int              @default(0)
+  rating                Float?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  users      User[]
+  projects   Project[]
+  documents  Document[]
+  scorecards ContractorScorecard[]
+
+  @@index([status])
+  @@map("contractors")
+}
+
+model Estate {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  state       String
+  city        String?
+  latitude    Float?
+  longitude   Float?
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  projects    Project[]
+
+  @@index([state])
+  @@map("estates")
+}
+
+model Project {
+  id                   String           @id @default(uuid())
+  estateId             String?
+  estate               Estate?          @relation(fields: [estateId], references: [id], onDelete: SetNull)
+  estateName           String
+  state                String
+  houseType            String
+  contractorId         String?
+  contractor           Contractor?      @relation(fields: [contractorId], references: [id], onDelete: SetNull)
+  contractorName       String?
+  projectManager       String
+  stages               Json?
+  progress             Float            @default(0)
+  status               ProjectStatus    @default(ON_SCHEDULE)
+  assignmentStatus     AssignmentStatus @default(ACCEPTED)
+  startDate            DateTime
+  targetCompletionDate DateTime
+  actualCompletionDate DateTime?
+  budget               Decimal          @default(0) @db.Decimal(18, 2)
+  spent                Decimal          @default(0) @db.Decimal(18, 2)
+  timelineExceededDays Int              @default(0)
+  houseCount           Int              @default(1)
+  typologies           Json?
+  lastUpdated          DateTime         @updatedAt
+  createdAt            DateTime         @default(now())
+
+  houseTypes   HouseType[]
+  milestones   ProjectMilestone[]
+  photoUpdates PhotoUpdate[]
+  valuations   Valuation[]
+  riskAlerts   RiskAlert[]
+
+  @@index([state, status])
+  @@index([contractorId])
+  @@map("projects")
+}
+
+model HouseType {
+  id          String        @id @default(uuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  unitsCount  Int           @default(1)
+  description String?
+  createdAt   DateTime      @default(now())
+  units       ProjectUnit[]
+
+  @@index([projectId])
+  @@map("house_types")
+}
+
+model ProjectUnit {
+  id           String    @id @default(uuid())
+  houseTypeId  String
+  houseType    HouseType @relation(fields: [houseTypeId], references: [id], onDelete: Cascade)
+  unitNumber   String
+  status       String    @default("PLANNED")
+  currentStage String?
+  createdAt    DateTime  @default(now())
+
+  @@index([houseTypeId])
+  @@map("project_units")
+}
+
+model ProjectMilestone {
+  id          String            @id @default(uuid())
+  projectId   String
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage       ConstructionStage
+  isCompleted Boolean           @default(false)
+  progress    Float             @default(0)
+  completedAt DateTime?
+  verifiedBy  String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([projectId, stage])
+  @@map("project_milestones")
+}
+
+model PhotoUpdate {
+  id              String   @id @default(uuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage           String
+  beforePhoto     String?
+  afterPhoto      String
+  videoUrl        String?
+  latitude        Float?
+  longitude       Float?
+  gpsAccuracy     Float?
+  locationName    String?
+  uploadedBy      String
+  isAiGenerated   Boolean  @default(false)
+  aiConfidence    Float?
+  analysisDetails String?
+  timestamp       DateTime @default(now())
+
+  @@index([projectId])
+  @@map("photo_updates")
+}
+
+model Valuation {
+  id                String         @id @default(uuid())
+  projectId         String
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  estateName        String
+  houseType         String
+  contractorName    String
+  amountRequested   Decimal        @db.Decimal(18, 2)
+  amountCertified   Decimal?       @db.Decimal(18, 2)
+  currentStage      ValuationStage @default(REQUEST_VALUATION)
+  status            String         @default("PENDING")
+  invoiceNumber     String         @unique
+  certificateNumber String?
+  dateCreated       DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  history ValuationApprovalStep[]
+  photos  ValuationPhoto[]
+
+  @@index([projectId, currentStage])
+  @@map("valuations")
+}
+
+model ValuationApprovalStep {
+  id              String           @id @default(uuid())
+  valuationId     String
+  valuation       Valuation        @relation(fields: [valuationId], references: [id], onDelete: Cascade)
+  stage           ValuationStage
+  actorUsername   String
+  actorRole       String
+  decision        ApprovalDecision @default(APPROVED)
+  amountCertified Decimal?         @db.Decimal(18, 2)
+  comments        String?
+  timestamp       DateTime         @default(now())
+
+  @@index([valuationId])
+  @@map("valuation_approval_steps")
+}
+
+model ValuationPhoto {
+  id              String    @id @default(uuid())
+  valuationId     String
+  valuation       Valuation @relation(fields: [valuationId], references: [id], onDelete: Cascade)
+  url             String
+  caption         String?
+  isAiGenerated   Boolean   @default(false)
+  aiConfidence    Float?
+  analysisDetails String?
+  verifiedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([valuationId])
+  @@map("valuation_photos")
+}
+
+model Document {
+  id           String       @id @default(uuid())
+  contractorId String?
+  contractor   Contractor?  @relation(fields: [contractorId], references: [id], onDelete: Cascade)
+  projectId    String?
+  type         DocumentType @default(OTHER)
+  title        String
+  fileUrl      String
+  fileSize     Int?
+  mimeType     String?
+  uploadedBy   String
+  uploadedAt   DateTime     @default(now())
+
+  @@index([contractorId])
+  @@map("documents")
+}
+
+model ContractorScorecard {
+  id                   String      @id @default(uuid())
+  contractorId         String
+  contractor           Contractor  @relation(fields: [contractorId], references: [id], onDelete: Cascade)
+  contractorName       String
+  projectName          String
+  quality              Int         @default(3)
+  timeliness           Int         @default(3)
+  safetyCompliance     Int         @default(3)
+  documentationQuality Int         @default(3)
+  responsiveness       Int         @default(3)
+  defectsManagement    Int         @default(3)
+  variationManagement  Int         @default(3)
+  overallRating        Float       @default(3.0)
+  feedback             String?
+  reviewedById         String?
+  reviewedBy           User?       @relation(fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewerName         String
+  dateCreated          DateTime    @default(now())
+
+  @@index([contractorId])
+  @@map("contractor_scorecards")
+}
+
+model RiskAlert {
+  id             String       @id @default(uuid())
+  projectId      String?
+  project        Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  projectName    String
+  contractorName String?
+  state          String?
+  title          String
+  details        String
+  severity       RiskSeverity @default(MEDIUM)
+  category       RiskCategory @default(TIMELINE)
+  resolved       Boolean      @default(false)
+  logs           Json?
+  actionTaken    Json?
+  dateCreated    DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  @@index([projectId, resolved])
+  @@map("risk_alerts")
+}
+
+model AuditLog {
+  id            String   @id @default(uuid())
+  actorId       String?
+  actor         User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorUsername String
+  actorRole     String
+  action        String
+  entityName    String
+  entityId      String
+  beforeState   Json?
+  afterState    Json?
+  ipAddress     String?
+  userAgent     String?
+  timestamp     DateTime @default(now())
+
+  @@index([entityName, entityId])
+  @@index([actorUsername])
+  @@index([timestamp])
+  @@map("audit_logs")
+}

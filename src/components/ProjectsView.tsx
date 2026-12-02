@@ -305,8 +305,8 @@ export default function ProjectsView({
       isAiGenerated: isAi,
       aiConfidence: isAi ? maxConfidence : 92,
       analysisDetails: isAi 
-        ? '⚠️ AI Image Detection Flag: Synthetic artifacts detected. Physical site inspection required.'
-        : '✅ Neural Authenticity Verified: Natural sensor noise, concrete texture and geometry confirmed.'
+        ? ' AI Image Detection Flag: Synthetic artifacts detected. Physical site inspection required.'
+        : ' Neural Authenticity Verified: Natural sensor noise, concrete texture and geometry confirmed.'
     } : null;
 
     // Check if stages have actually been checked
@@ -892,7 +892,7 @@ export default function ProjectsView({
                             ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300' 
                             : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300'
                         }`}>
-                          {beforePhotoAnalysis.isAiGenerated ? '⚠️ AI Flagged' : '✅ Authentic'}
+                          {beforePhotoAnalysis.isAiGenerated ? 'AI Flagged' : 'Authentic'}
                         </span>
                       )}
                     </div>
@@ -920,7 +920,7 @@ export default function ProjectsView({
                             ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300' 
                             : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300'
                         }`}>
-                          {afterPhotoAnalysis.isAiGenerated ? '⚠️ AI Flagged' : '✅ Authentic'}
+                          {afterPhotoAnalysis.isAiGenerated ? 'AI Flagged' : 'Authentic'}
                         </span>
                       )}
                     </div>
@@ -1027,7 +1027,7 @@ export default function ProjectsView({
                               ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300'
                               : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300'
                           }`}>
-                            {item.isAiGenerated ? `⚠️ AI Flagged (${item.aiConfidence || 90}%)` : `✅ Authentic (${item.aiConfidence || 94}%)`}
+                            {item.isAiGenerated ? ` AI Flagged (${item.aiConfidence || 90}%)` : ` Authentic (${item.aiConfidence || 94}%)`}
                           </span>
                         )}
                         <span className="text-[9px] bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-500 border border-amber-300 dark:border-amber-500/20 font-bold px-2 py-0.5 rounded">

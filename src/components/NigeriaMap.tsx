@@ -513,7 +513,7 @@ export default function NigeriaMap({
                   </span>
                 </div>
                 <div className="pt-1 border-t border-slate-200 dark:border-white/10 text-[9.5px] text-emerald-700 dark:text-emerald-400 font-medium">
-                  👉 Click to filter schemes below
+                  Click to filter schemes below
                 </div>
               </div>
             ) : (

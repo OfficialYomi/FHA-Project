@@ -510,7 +510,7 @@ export default function DashboardView({
                   <div className="space-y-1.5 border-t border-slate-200 dark:border-slate-800 pt-2" onClick={(e) => e.stopPropagation()}>
                     <div className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider flex items-center justify-between">
                       <span>WBS Click-to-Update (Live)</span>
-                      <span className="text-amber-600 dark:text-amber-400 text-[8px] animate-pulse">● Interactive</span>
+                      <span className="text-amber-600 dark:text-amber-400 text-[8px] animate-pulse">• Interactive</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {["Excavation", "Foundation", "Roofing", "Finishes", "Completed"].map((stage) => {

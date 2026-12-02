@@ -48,7 +48,7 @@ export default function FormattedChatResponse({ content }: FormattedChatResponse
 
     // Check if cell is a status keyword
     const lower = trimmed.toLowerCase();
-    if (lower === 'delayed' || lower.includes('overdue') || lower.includes('⚠️ delayed')) {
+    if (lower === 'delayed' || lower.includes('overdue') || lower.includes('[alert] delayed')) {
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
           {trimmed}

@@ -61,13 +61,32 @@ export default function AiAssistantView({ currentUser, projects = [] }: AiAssist
     ? 'Operations, WBS Milestone Stages & Schedules'
     : 'Disbursements, Budgets & Treasury Remittance';
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: "I am Yomi, your executive AI Assistant for the FHA National Housing Delivery Platform.",
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const [botName, setBotName] = useState<string>('YOMI');
+  const [botIconUrl, setBotIconUrl] = useState<string>('');
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    fetch('/api/branding')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.aiBotName) setBotName(data.aiBotName);
+        if (data && data.aiBotIconUrl) setBotIconUrl(data.aiBotIconUrl);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (messages.length === 0) {
+      setMessages([
+        {
+          role: 'assistant',
+          content: `I am ${botName}, your executive AI Advisor for the Federal Housing Authority (FHA) of Nigeria. How may I assist your portfolio governance today?`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
     }
-  ]);
+  }, [botName]);
+
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -149,6 +168,7 @@ export default function AiAssistantView({ currentUser, projects = [] }: AiAssist
           headers,
           body: JSON.stringify({
             message: textToSend.trim(),
+            history: messages.map(m => ({ role: m.role, content: m.content })),
             userRole: role,
             username: currentUser?.username || 'MD',
             userName: currentUser?.name
@@ -158,7 +178,7 @@ export default function AiAssistantView({ currentUser, projects = [] }: AiAssist
         if (response.ok) {
           const data = await response.json();
           if (data && data.reply) {
-            receivedReply = stripRedundantGreeting(data.reply);
+            receivedReply = data.reply;
             replySource = data.source || 'gemini';
           }
         }
@@ -279,7 +299,7 @@ export default function AiAssistantView({ currentUser, projects = [] }: AiAssist
               <Bot className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
               <span className="animate-ping absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
             </div>
-            <span>Yomi — Executive Project AI Assistant</span>
+            <span>{botName} — Executive Project AI Advisor</span>
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-sm">
             Answers tactical and financial queries directly from live Federal Housing Authority project data
@@ -363,7 +383,7 @@ export default function AiAssistantView({ currentUser, projects = [] }: AiAssist
               </div>
               <div className="p-3 bg-white dark:bg-[#12171c] border border-slate-300 dark:border-white/10 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Yomi is auditing live project telemetry...</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">Yomi is auditing project metrics...</span>
               </div>
             </div>
           )}

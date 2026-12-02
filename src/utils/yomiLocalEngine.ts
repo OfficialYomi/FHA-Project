@@ -95,7 +95,7 @@ You can ask me questions in natural language or structured queries. How may I as
       return "All active projects across the FHA portfolio are currently progressing on schedule with zero critical timeline overruns.";
     }
 
-    return `### ⚠️ Tactical Schedule Audit: Projects Requiring Executive Attention
+    return `### [ALERT] Tactical Schedule Audit: Projects Requiring Executive Attention
 
 Based on live WBS milestone telemetry, here are the schemes requiring immediate attention:
 
@@ -103,14 +103,14 @@ Based on live WBS milestone telemetry, here are the schemes requiring immediate 
 |---|---|---|---|---|---|---|
 ${delayedProjects.map(p => `| **${p.estateName}** | ${p.state} | ${p.contractorName} | **${p.progress}%** | ${p.status} | ${p.timelineExceededDays > 0 ? `${p.timelineExceededDays}d overdue` : 'Milestone attention'} | ₦${p.budget.toLocaleString()} |`).join('\n')}
 
-${userRole === 'MD' ? '💡 **Executive Recommendation**: Direct the Zonal Project Manager to issue an immediate site query and schedule an on-site milestone compliance review.' : ''}`;
+${userRole === 'MD' ? '[RECOMMENDATION] **Executive Recommendation**: Direct the Zonal Project Manager to issue an immediate site query and schedule an on-site milestone compliance review.' : ''}`;
   }
 
   if (q.includes('roof') || q.includes('roofing')) {
     const atRoofing = projects.filter(p => p.stages && p.stages['Roofing'] === true && !p.stages['Finishes']);
     const pendingRoofing = projects.filter(p => p.stages && p.stages['Lintel'] === true && !p.stages['Roofing']);
 
-    return `### 🏗️ Tactical Milestone Status: Roofing Stage Audit
+    return `### [STATUS] Tactical Milestone Status: Roofing Stage Audit
 
 | Estate Scheme | State | Contractor | Progress | Roofing Stage Status | Key Action Required |
 |---|---|---|---|---|---|
@@ -124,7 +124,7 @@ ${atRoofing.length === 0 && pendingRoofing.length === 0 ? '| *None* | — | — 
     const totalSpent = projects.reduce((acc, p) => acc + (p.spent || 0), 0);
     const pct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
 
-    return `### 💰 Financial Execution & Capital Disbursement Overview
+    return `### [FINANCE] Financial Execution & Capital Disbursement Overview
 
 - **Total Programme Allocation**: **₦${totalBudget.toLocaleString()}**
 - **Total Certified Disbursements**: **₦${totalSpent.toLocaleString()}**
@@ -139,7 +139,7 @@ ${projects.map(p => {
   }
 
   if (q.includes('valuation') || q.includes('invoice') || q.includes('claim')) {
-    return `### 📑 Interim Valuation Claims & Milestone Certification Audit
+    return `### [AUDIT] Interim Valuation Claims & Milestone Certification Audit
 
 Total active interim valuation requests: **${valuations.length}**
 
@@ -147,11 +147,11 @@ Total active interim valuation requests: **${valuations.length}**
 |---|---|---|---|---|---|---|
 ${valuations.map(v => `| \`${v.invoiceNumber}\` | **${v.estateName}** | ${v.contractorName} | ₦${v.amountRequested.toLocaleString()} | ₦${((v.amountCertified || v.amountRequested)).toLocaleString()} | \`${v.currentStage.replace(/_/g, ' ').toUpperCase()}\` | ${v.photos?.length || 0} photo(s) |`).join('\n')}
 
-${userRole === 'QS' ? '💡 **QS Directive**: Ensure all claimed quantities are matched against certified bill of quantities before endorsing interim valuation certificates.' : ''}`;
+${userRole === 'QS' ? ' **QS Directive**: Ensure all claimed quantities are matched against certified bill of quantities before endorsing interim valuation certificates.' : ''}`;
   }
 
   if (q.includes('contractor') || q.includes('score') || q.includes('rating')) {
-    return `### 👷 Contractor Performance & Delivery Audit
+    return `###  Contractor Performance & Delivery Audit
 
 | Contractor Company | Registration No. | Assigned Schemes | Contract Value | Performance Rating | Bank Partner | Prequalification |
 |---|---|---|---|---|---|---|
@@ -169,7 +169,7 @@ ${contractors.map(c => `| **${c.companyName}** | \`${c.registrationNo}\` | ${c.a
     const completedStages = Object.entries(matchedProject.stages || {}).filter(([_, done]) => done).map(([st]) => st);
     const pendingStages = Object.entries(matchedProject.stages || {}).filter(([_, done]) => !done).map(([st]) => st);
 
-    return `### 📍 Estate Tactical Profile: ${matchedProject.estateName} (${matchedProject.state})
+    return `###  Estate Tactical Profile: ${matchedProject.estateName} (${matchedProject.state})
 
 - **Delivery Status**: **${matchedProject.status.toUpperCase()}**
 - **Physical Progress**: **${matchedProject.progress}%**
@@ -185,7 +185,7 @@ ${Object.entries(matchedProject.stages || {}).map(([stage, isDone]) => `| **${st
   }
 
   // General executive summary
-  return `### 🏛️ Federal Housing Authority Delivery Cockpit Summary
+  return `###  Federal Housing Authority Delivery Cockpit Summary
 
 | Delivery Metric | Portfolio Telemetry | Notes |
 |---|---|---|

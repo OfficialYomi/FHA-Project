@@ -628,7 +628,7 @@ export default function RiskAlertsView({
                                       : 'bg-slate-100 dark:bg-black/40 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/10 hover:border-slate-300'
                                   }`}
                                 >
-                                  {isCC ? `✓ ${dept}` : `+ ${dept}`}
+                                  {isCC ? `Selected: ${dept}` : `+ ${dept}`}
                                 </button>
                               );
                             })}

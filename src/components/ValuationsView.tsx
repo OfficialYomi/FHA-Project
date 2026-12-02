@@ -161,7 +161,7 @@ export default function ValuationsView({
         caption: 'Generative AI Rendering (Synthetic Test)',
         isAiGenerated: true,
         aiConfidence: 93,
-        analysisDetails: '⚠️ Flagged by Neural Forensic Audit: Anomalous diffuse lighting, synthetic texture interpolation, and lack of physical concrete aggregate grain.',
+        analysisDetails: ' Flagged by Neural Forensic Audit: Anomalous diffuse lighting, synthetic texture interpolation, and lack of physical concrete aggregate grain.',
         verifiedAt: new Date().toISOString()
       }
     ]);
@@ -413,7 +413,7 @@ export default function ValuationsView({
                                 : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
                             }`}
                           >
-                            {photo.isAiGenerated ? '⚠️ AI Flagged' : '✅ Authentic'}
+                            {photo.isAiGenerated ? 'AI Flagged' : 'Authentic'}
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
@@ -564,7 +564,7 @@ export default function ValuationsView({
                               : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
                           }`}
                         >
-                          {photo.isAiGenerated ? `⚠️ AI Flagged (${photo.aiConfidence || 90}%)` : `✅ Authentic (${photo.aiConfidence || 94}%)`}
+                          {photo.isAiGenerated ? ` AI Flagged (${photo.aiConfidence || 90}%)` : ` Authentic (${photo.aiConfidence || 94}%)`}
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400">

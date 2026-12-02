@@ -154,11 +154,15 @@ export interface RiskAlert {
 export type UserRole = 'MD' | 'PM' | 'QS' | 'RE' | 'FD' | 'CT' | 'CONTRACTOR';
 
 export interface User {
+  id?: string;
   username: string;
   name: string;
+  fullName?: string;
   role: UserRole;
+  originalRole?: UserRole;
   contractorId?: string; // only if role === 'CONTRACTOR'
   email: string;
+  department?: string;
   token?: string;
 }
 

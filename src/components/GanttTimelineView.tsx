@@ -308,20 +308,20 @@ export default function GanttTimelineView({ projects, onSelectProject, className
                   const totalStages = CONSTRUCTION_STAGES.length;
 
                   // Bar color styling based on project status
-                  let barGradient = 'from-emerald-600 to-teal-500';
+                  let barGradient = 'bg-emerald-600';
                   let barTrack = 'bg-emerald-500/20';
                   let statusBadgeStyle = 'text-emerald-700 dark:text-emerald-400';
 
                   if (p.status === 'Delayed') {
-                    barGradient = 'from-rose-600 to-red-500';
+                    barGradient = 'bg-rose-600';
                     barTrack = 'bg-rose-500/20';
                     statusBadgeStyle = 'text-rose-700 dark:text-rose-400';
                   } else if (p.status === 'Needs Attention') {
-                    barGradient = 'from-amber-600 to-amber-500';
+                    barGradient = 'bg-amber-600';
                     barTrack = 'bg-amber-500/20';
                     statusBadgeStyle = 'text-amber-800 dark:text-amber-400';
                   } else if (p.status === 'Completed') {
-                    barGradient = 'from-sky-600 to-blue-500';
+                    barGradient = 'bg-sky-600';
                     barTrack = 'bg-sky-500/20';
                     statusBadgeStyle = 'text-sky-700 dark:text-sky-400';
                   }
@@ -419,7 +419,7 @@ export default function GanttTimelineView({ projects, onSelectProject, className
 
                             {/* Actual Work Completed Progress Fill */}
                             <div 
-                              className={`h-full rounded-md bg-gradient-to-r ${barGradient} shadow-xs flex items-center justify-between px-2 text-[10px] text-white font-medium transition-all duration-300 overflow-hidden`}
+                              className={`h-full rounded-md ${barGradient} shadow-xs flex items-center justify-between px-2 text-[10px] text-white font-medium transition-all duration-300 overflow-hidden`}
                               style={{ width: `${Math.max(p.progress, 4)}%` }}
                             >
                               {barWidth > 12 && p.progress >= 20 && (
@@ -580,15 +580,15 @@ export default function GanttTimelineView({ projects, onSelectProject, className
         <div className="p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-600 dark:text-slate-400">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-sm bg-gradient-to-r from-emerald-600 to-teal-500" />
+              <div className="w-3 h-3 rounded-sm bg-emerald-600" />
               <span>On Schedule Progress</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-sm bg-gradient-to-r from-amber-600 to-amber-500" />
+              <div className="w-3 h-3 rounded-sm bg-amber-600" />
               <span>Needs Attention</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-sm bg-gradient-to-r from-rose-600 to-red-500" />
+              <div className="w-3 h-3 rounded-sm bg-rose-600" />
               <span>Delayed Milestone</span>
             </div>
             <div className="flex items-center gap-1.5">

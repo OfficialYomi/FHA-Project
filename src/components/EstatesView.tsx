@@ -286,7 +286,7 @@ export default function EstatesView({ projects, contractors, onSelectProject }: 
                                 </span>
                                 {contractor && (
                                   <span className="text-[10px] bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 px-1.5 py-0.2 rounded font-bold">
-                                    Rating: {contractor.rating || 'N/A'}★
+                                    Rating: {contractor.rating || 'N/A'} / 5.0
                                   </span>
                                 )}
                               </div>
